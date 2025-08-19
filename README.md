@@ -1,40 +1,153 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# YouTube Dashboard
 
-## Getting Started
+## 📌 Overview
 
-First, run the development server:
+The **YouTube Dashboard** is a full-stack application that integrates with the **YouTube Data API v3** to fetch and display video details. It is built with a modern web development stack including:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+* **Frontend**: Next.js + Material UI
+* **Backend**: Node.js + Express
+* **Database**: MongoDB
+* **Authentication**: OAuth 2.0 (Google API)
+* **Communication**: REST API (optionally extendable with WebSocket for live updates)
+
+This project demonstrates how to securely authenticate with YouTube, fetch video metadata, and display it in a professional dashboard UI.
+
+---
+
+## 🚀 Features
+
+* Authenticate with Google OAuth 2.0
+* Fetch YouTube video details (title, description, statistics)
+* Store video details in MongoDB
+* Display video details in a clean Next.js + Material UI dashboard
+
+---
+
+## ⚙️ Tech Stack
+
+* **Next.js** (frontend framework)
+* **Material UI (MUI)** (UI components & styling)
+* **Node.js** (JavaScript runtime)
+* **Express** (backend framework)
+* **MongoDB** (database)
+* **Mongoose** (ODM for MongoDB)
+* **Google APIs (OAuth + YouTube Data API v3)**
+
+---
+
+## 📂 Database Schema
+
+We use MongoDB with a simple schema to store video details:
+
+```js
+const mongoose = require("mongoose");
+
+const videoSchema = new mongoose.Schema({
+  videoId: { type: String, required: true, unique: true },
+  title: String,
+  description: String,
+  channelTitle: String,
+  publishedAt: Date,
+  viewCount: Number,
+  likeCount: Number,
+  commentCount: Number,
+});
+
+module.exports = mongoose.model("Video", videoSchema);
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## 🔗 API Endpoints
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+### **1. Google OAuth URL**
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+`GET /auth`
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+* Redirects the user to Google OAuth 2.0 consent screen.
 
-## Learn More
+### **2. OAuth Callback**
 
-To learn more about Next.js, take a look at the following resources:
+`GET /auth/callback`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+* Handles the OAuth redirect, exchanges authorization code for access token.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### **3. Fetch Video Details**
 
-## Deploy on Vercel
+`GET /video/:id`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+* Fetches details of a YouTube video by ID.
+* Example: `/video/gqPtfNgJ560`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+### **4. Save Video Details**
+
+`POST /video`
+
+* Saves fetched video details into MongoDB.
+* Body: `{ "videoId": "gqPtfNgJ560" }`
+
+### **5. Get Saved Videos**
+
+`GET /videos`
+
+* Retrieves all saved videos from MongoDB.
+
+---
+
+## 📦 Packages to Install
+
+### **Backend**
+
+```bash
+npm install express mongoose googleapis cors dotenv
+```
+
+### **Frontend**
+
+```bash
+npm install next react react-dom @mui/material @emotion/react @emotion/styled axios
+```
+
+### **Dev Tools**
+
+```bash
+npm install nodemon --save-dev
+```
+
+---
+
+## ▶️ How It Works
+
+1. User visits the app and clicks **Login with Google**.
+2. Google OAuth 2.0 flow authenticates the user.
+3. The backend exchanges the authorization code for an access token.
+4. The frontend sends a video ID request to the backend.
+5. The backend fetches video details from YouTube Data API v3.
+6. Video details are stored in **MongoDB**.
+7. The dashboard displays video metadata in a professional **Material UI** table/card.
+
+---
+
+## 📌 Example Use Case
+
+* Fetch and store details of the video: `https://youtu.be/gqPtfNgJ560`
+* Display details like:
+
+  * Title: *Sample YouTube Video*
+  * Views: *12345*
+  * Likes: *456*
+  * Comments: *78*
+  * Channel: *Channel Name*
+
+---
+
+## ✅ Summary
+
+The **YouTube Dashboard** demonstrates how to:
+
+* Use Google OAuth 2.0 for authentication
+* Access the YouTube Data API v3
+* Store and manage video metadata in MongoDB
+* Build a professional dashboard with Next.js + Material UI
+
+This project serves as a **starter template** for any application that needs YouTube data integration with a clean, modern UI.
